@@ -1,0 +1,9 @@
+{
+  "name": "MAYA AI - Personal Assistant",
+  "short_name": "MAYA AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b1b",
+  "theme_color": "#080b1b",
+  "description": "Hindi personal AI assistant"
+}

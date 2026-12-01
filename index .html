@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b1b">
+  <meta name="description" content="MAYA AI - Hindi personal assistant">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>MAYA AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080b1b;--panel:#111832;--line:#28365f;--blue:#62d7ff;--violet:#9b83ff;--muted:#9ba9c9}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#17234b 0%,var(--bg) 55%);color:#f4f7ff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+    .wrap{max-width:760px;margin:auto;padding:24px 16px calc(28px + env(safe-area-inset-bottom))}
+    header{text-align:center;padding:18px 0 14px}.orb{width:116px;height:116px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;border:1px solid #65d9ff99;box-shadow:0 0 22px #36c8ff66,inset 0 0 24px #6c71ff55;background:radial-gradient(circle,#283c70,#0b1230 68%);font-size:42px}
+    h1{font-size:34px;letter-spacing:7px;margin:0;background:linear-gradient(90deg,var(--blue),#fff,var(--violet));color:transparent;background-clip:text}
+    .sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:5px}
+    .status{display:inline-flex;align-items:center;gap:7px;color:#9deac6;font-size:12px;margin-top:13px}.dot{width:7px;height:7px;border-radius:50%;background:#55e3a2;box-shadow:0 0 9px #55e3a2}
+    .panel{background:#0e1630dd;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 40px #0005}
+    #chat{height: min(42vh,390px);min-height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+    .msg{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.45;white-space:pre-wrap;font-size:14px}.maya{align-self:flex-start;background:#17264b;border:1px solid #314b7d}.you{align-self:flex-end;background:#27305a;border:1px solid #5456a1}
+    .inputrow{display:flex;gap:8px;margin-top:12px}.inputrow input{min-width:0;flex:1;background:#080f25;border:1px solid var(--line);border-radius:13px;padding:13px;color:white;font-size:15px;outline:none}.btn{border:1px solid #45659a;background:linear-gradient(135deg,#1a4770,#403b82);color:white;border-radius:13px;padding:11px 14px;font-weight:650}.btn:active{transform:scale(.98)}.mic{min-width:48px;font-size:18px}
+    .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.tool{background:#101a36;border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:left;color:#eef4ff;font-size:13px}.tool span{display:block;font-size:19px;margin-bottom:5px}
+    .note{font-size:11px;color:var(--muted);line-height:1.5;margin:13px 2px 0}.foot{text-align:center;color:#7182a8;font-size:11px;margin-top:20px}
+    a{color:#9bdfff}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="orb" aria-hidden="true">✧</div>
+    <h1>MAYA</h1><div class="sub">PERSONAL AI ASSISTANT · HINDI</div>
+    <div class="status"><i class="dot"></i><span id="status">तैयार हूँ</span></div>
+  </header>
+  <section class="panel">
+    <div id="chat" aria-live="polite">
+      <div class="msg maya">नमस्ते! मैं MAYA हूँ। मुझसे हिंदी में बात करो या नीचे दिए गए टूल इस्तेमाल करो।</div>
+    </div>
+    <form id="form" class="inputrow">
+      <input id="prompt" autocomplete="off" placeholder="MAYA, आज मेरी मदद करो..." aria-label="अपना संदेश लिखें">
+      <button class="btn mic" id="mic" type="button" title="बोलें">🎙️</button>
+      <button class="btn" type="submit">भेजें</button>
+    </form>
+  </section>
+  <section class="tools" aria-label="त्वरित टूल">
+    <button class="tool" data-action="youtube"><span>▶️</span>YouTube खोजें</button>
+    <button class="tool" data-action="instagram"><span>📸</span>Instagram खोलें</button>
+    <button class="tool" data-action="email"><span>✉️</span>ईमेल ड्राफ्ट</button>
+    <button class="tool" data-action="call"><span>📞</span>कॉल शुरू करें</button>
+  </section>
+  <p class="note">सुरक्षा: MAYA अभी ईमेल अपने-आप नहीं भेजती और न ही बिना पुष्टि कॉल करती है। यह तुम्हारे लिए ड्राफ्ट या ऐप लिंक खोलती है। अपना पासवर्ड या API key चैट में कभी न लिखें।</p>
+  <div class="foot">MAYA AI · JEET EDITION · Starter build</div>
+</main>
+<script>
+const chat=document.querySelector('#chat'), form=document.querySelector('#form'), input=document.querySelector('#prompt'), statusEl=document.querySelector('#status');
+const history=[];
+function add(text,who='maya'){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function speak(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.96;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('hi'));if(v)u.voice=v;window.speechSynthesis.speak(u);}
+async function send(text){text=text.trim();if(!text)return;add(text,'you');input.value='';history.push({role:'user',content:text});statusEl.textContent='सोच रही हूँ…';
+ try{const r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const data=await r.json();if(!r.ok)throw new Error(data.error||'सर्वर से जवाब नहीं मिला');const answer=data.reply||'मुझे जवाब नहीं मिला।';history.push({role:'assistant',content:answer});add(answer);speak(answer);}
+ catch(e){add('अभी AI सर्वर कनेक्ट नहीं है। Netlify पर OPENAI_API_KEY सेट करके फिर कोशिश करें।');console.error(e);}
+ finally{statusEl.textContent='तैयार हूँ';}}
+form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{
+ const a=b.dataset.action;
+ if(a==='youtube'){const q=prompt('YouTube पर क्या खोजना है?');if(q)location.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);}
+ if(a==='instagram')window.open('https://www.instagram.com/','_blank','noopener');
+ if(a==='email'){const to=prompt('किसे ईमेल भेजना है? (ईमेल पता)');if(to){const subject=prompt('ईमेल का विषय?')||'';const body=prompt('ईमेल का संदेश?')||'';location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);}}
+ if(a==='call'){const number=prompt('किस नंबर पर कॉल करनी है?');if(number&&/^[+0-9 ()-]{6,20}$/.test(number)&&confirm('क्या फोन ऐप खोलना है?'))location.href='tel:'+number.replace(/[^+0-9]/g,'');}
+}));
+const mic=document.querySelector('#mic');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.onstart=()=>statusEl.textContent='सुन रही हूँ…';rec.onresult=e=>{input.value=e.results[0][0].transcript;send(input.value)};rec.onerror=()=>statusEl.textContent='माइक उपलब्ध नहीं';rec.onend=()=>{if(statusEl.textContent==='सुन रही हूँ…')statusEl.textContent='तैयार हूँ'};mic.addEventListener('click',()=>rec.start());}
+else{mic.disabled=true;mic.title='इस ब्राउज़र में voice input उपलब्ध नहीं';}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+</script>
+</body></html>
